@@ -1034,6 +1034,23 @@
             margin-top: 20px;
         }
 
+        .playoff-round {
+            margin-bottom: 30px;
+        }
+
+        .playoff-round h3 {
+            text-align: center;
+            color: #b8860b;
+            margin: 0 0 14px;
+        }
+
+        .playoff-schedule {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
         .playoff-match {
             padding: 18px;
             border: 2px solid rgba(255, 179, 0, 0.55);

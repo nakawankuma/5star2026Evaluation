@@ -141,8 +141,38 @@ let confirmedResults = {};
 let predictedResults = {};
 let matchResults = {};
 let finalResult = null;
-let playoffResults = { semifinal1: null, semifinal2: null, final: null };
+let playoffResults = {};
 const DEBUG_PLAYERS = true;
+
+// inputs はブロック順位（qualifier）または前試合の勝者（winner）を指定する。
+// 4ブロック版は blockDefinitions の順を Red A / Red B / Blue A / Blue B として扱う。
+const tournamentDefinitions = {
+    2: {
+        rounds: ['準決勝', '決勝'],
+        matches: [
+            { id: 'semifinal1', round: '準決勝', label: '準決勝1', inputs: [{ qualifier: [0, 1] }, { qualifier: [1, 2] }] },
+            { id: 'semifinal2', round: '準決勝', label: '準決勝2', inputs: [{ qualifier: [1, 1] }, { qualifier: [0, 2] }] },
+            { id: 'final', round: '決勝', label: '決勝', inputs: [{ winner: 'semifinal1' }, { winner: 'semifinal2' }] }
+        ]
+    },
+    4: {
+        rounds: ['1回戦', '準々決勝', '準決勝', '決勝'],
+        matches: [
+            { id: 'red-first-1', round: '1回戦', label: '1回戦', date: '8.18', venue: '後楽園', inputs: [{ qualifier: [1, 2] }, { qualifier: [0, 3] }] },
+            { id: 'red-first-2', round: '1回戦', label: '1回戦', date: '8.18', venue: '後楽園', inputs: [{ qualifier: [0, 2] }, { qualifier: [1, 3] }] },
+            { id: 'blue-first-1', round: '1回戦', label: '1回戦', date: '8.18', venue: '後楽園', inputs: [{ qualifier: [3, 2] }, { qualifier: [2, 3] }] },
+            { id: 'blue-first-2', round: '1回戦', label: '1回戦', date: '8.18', venue: '後楽園', inputs: [{ qualifier: [2, 2] }, { qualifier: [3, 3] }] },
+            { id: 'red-quarter-1', round: '準々決勝', label: '準々決勝', date: '8.18', venue: '後楽園', inputs: [{ qualifier: [0, 1] }, { winner: 'red-first-1' }] },
+            { id: 'red-quarter-2', round: '準々決勝', label: '準々決勝', date: '8.18', venue: '後楽園', inputs: [{ winner: 'red-first-2' }, { qualifier: [1, 1] }] },
+            { id: 'blue-quarter-1', round: '準々決勝', label: '準々決勝', date: '8.18', venue: '後楽園', inputs: [{ qualifier: [2, 1] }, { winner: 'blue-first-1' }] },
+            { id: 'blue-quarter-2', round: '準々決勝', label: '準々決勝', date: '8.18', venue: '後楽園', inputs: [{ winner: 'blue-first-2' }, { qualifier: [3, 1] }] },
+            { id: 'red-semifinal', round: '準決勝', label: '準決勝', date: '8.23', venue: '両国', inputs: [{ winner: 'red-quarter-1' }, { winner: 'red-quarter-2' }] },
+            { id: 'blue-semifinal', round: '準決勝', label: '準決勝', date: '8.23', venue: '両国', inputs: [{ winner: 'blue-quarter-1' }, { winner: 'blue-quarter-2' }] },
+            { id: 'final', round: '決勝', label: '決勝', date: '8.23', venue: '両国', inputs: [{ winner: 'red-semifinal' }, { winner: 'blue-semifinal' }] }
+        ]
+    }
+};
+let importedTournamentDefinition = null;
 
 function debugPlayers(...args) {
     if (DEBUG_PLAYERS) console.log('[players-debug]', ...args);
@@ -195,6 +225,7 @@ async function loadConfirmedResults() {
         if (!response.ok) return;
 
         const data = await response.json();
+        applyTournamentDefinition(data.tournamentDefinition);
         debugPlayers('result.json players.block-a', data.players?.['block-a']);
         applyImportedPlayers(data.players);
         confirmedResults = normalizeImportedData(data.confirmed || data.results || data);
@@ -251,11 +282,10 @@ function normalizeImportedData(data) {
 }
 
 function normalizePlayoffResults(results) {
-    return {
-        semifinal1: ['player1', 'player2'].includes(results?.semifinal1) ? results.semifinal1 : null,
-        semifinal2: ['player1', 'player2'].includes(results?.semifinal2) ? results.semifinal2 : null,
-        final: ['player1', 'player2'].includes(results?.final) ? results.final : null
-    };
+    return Object.fromEntries(getTournamentDefinition().matches.map(match => [
+        match.id,
+        ['player1', 'player2'].includes(results?.[match.id]) ? results[match.id] : null
+    ]));
 }
 
 function renderTabs() {
@@ -316,6 +346,22 @@ function getBlockColorClass(blockId, area) {
     return area === 'header' ? `${color}-header` : `${color}-player`;
 }
 
+function applyTournamentDefinition(definition) {
+    if (!definition) return;
+    const matches = definition.matches;
+    const valid = Array.isArray(definition.rounds)
+        && Array.isArray(matches)
+        && matches.length > 0
+        && matches.every(match =>
+            typeof match.id === 'string'
+            && typeof match.round === 'string'
+            && Array.isArray(match.inputs)
+            && match.inputs.length === 2
+        );
+    if (!valid) throw new Error('tournamentDefinition の形式が不正です。');
+    importedTournamentDefinition = definition;
+}
+
 function renderHeaderMeta() {
     const playerCounts = [...new Set(blockDefinitions.map(block => block.players.length))];
     const playerLabel = playerCounts.length === 1
@@ -327,58 +373,48 @@ function renderHeaderMeta() {
     ].join('');
 }
 
-function getPlayoffQualifiers() {
-    if (blockDefinitions.length === 2) {
-        return [
-            [{ block: blockDefinitions[0], rank: 0 }, { block: blockDefinitions[1], rank: 1 }],
-            [{ block: blockDefinitions[1], rank: 0 }, { block: blockDefinitions[0], rank: 1 }]
-        ];
+function getTournamentDefinition() {
+    const definition = importedTournamentDefinition || tournamentDefinitions[blockDefinitions.length];
+    if (!definition) {
+        throw new Error(`${blockDefinitions.length}ブロック用の tournamentDefinitions がありません。`);
     }
-    if (blockDefinitions.length === 4) {
-        return [
-            [{ block: blockDefinitions[0], rank: 0 }, { block: blockDefinitions[1], rank: 0 }],
-            [{ block: blockDefinitions[2], rank: 0 }, { block: blockDefinitions[3], rank: 0 }]
-        ];
-    }
-    throw new Error('blockDefinitions は2ブロックまたは4ブロックにしてください。');
+    return definition;
 }
 
-function qualifierLabel(qualifier) {
-    return `${qualifier.block.title}${qualifier.rank + 1}位`;
+function getTournamentInputLabel(input) {
+    if (input.qualifier) {
+        const [blockIndex, rank] = input.qualifier;
+        return `${blockDefinitions[blockIndex]?.title || `ブロック${blockIndex + 1}`} ${rank}位`;
+    }
+    const source = getTournamentDefinition().matches.find(match => match.id === input.winner);
+    return `${source?.label || input.winner} 勝者`;
 }
 
 function renderTournament() {
-    const pairings = getPlayoffQualifiers();
-    const pairingText = pairings
-        .map(pair => `${qualifierLabel(pair[0])} vs ${qualifierLabel(pair[1])}`)
-        .join(' / ');
+    const definition = getTournamentDefinition();
     document.getElementById('tournament').innerHTML = `
         <div class="tournament-header">
             <div class="tournament-title">決勝トーナメント</div>
-            <div class="tournament-subtitle">準決勝: ${pairingText}</div>
+            <div class="tournament-subtitle">${blockDefinitions.length}ブロック・${definition.matches.length}試合</div>
         </div>
-        <div class="playoff-grid">
-            ${pairings.map((pair, index) => {
-                const number = index + 1;
-                return `
+        <div class="playoff-rounds">
+            ${definition.rounds.map(round => `
+                <section class="playoff-round">
+                    <h3>${round}</h3>
+                    <div class="playoff-grid">
+                    ${definition.matches.filter(match => match.round === round).map(match => `
                     <div class="playoff-match">
-                        <div class="playoff-label">準決勝${number}</div>
+                        <div class="playoff-label">${match.label}</div>
+                        ${match.date ? `<div class="playoff-schedule">${match.date}${match.venue ? ` ${match.venue}` : ''}</div>` : ''}
                         <div class="playoff-pairing">
-                            <div class="final-player" id="semifinal-${number}-player-1">${qualifierLabel(pair[0])}</div>
-                            <button id="semifinal-${number}-result-btn" class="io-button playoff-button" data-playoff-match="semifinal${number}">勝者を切替</button>
-                            <div class="final-player" id="semifinal-${number}-player-2">${qualifierLabel(pair[1])}</div>
+                            <div class="final-player" id="${match.id}-player-1">${getTournamentInputLabel(match.inputs[0])}</div>
+                            <button id="${match.id}-result-btn" class="io-button playoff-button" data-playoff-match="${match.id}">勝者を切替</button>
+                            <div class="final-player" id="${match.id}-player-2">${getTournamentInputLabel(match.inputs[1])}</div>
                         </div>
-                        <div class="playoff-winner" id="semifinal-${number}-winner">勝者未選択</div>
-                    </div>`;
-            }).join('')}
-        </div>
-        <div class="playoff-match final-playoff-match">
-            <div class="playoff-label">決勝</div>
-            <div class="playoff-pairing">
-                <div class="final-player" id="final-player-1">準決勝1勝者</div>
-                <button id="final-result-btn" class="io-button playoff-button" data-playoff-match="final">勝者を切替</button>
-                <div class="final-player" id="final-player-2">準決勝2勝者</div>
-            </div>
+                        <div class="playoff-winner" id="${match.id}-winner">勝者未選択</div>
+                    </div>`).join('')}
+                    </div>
+                </section>`).join('')}
         </div>
         <div id="champion-display" class="champion-display" style="display: none;"></div>`;
 }
@@ -428,14 +464,18 @@ function bindEvents() {
     document.getElementById('download-confirmed-btn').addEventListener('click', downloadConfirmed);
     document.getElementById('upload-btn').addEventListener('click', () => document.getElementById('upload-input').click());
     document.getElementById('upload-input').addEventListener('change', uploadPredictions);
-    document.querySelectorAll('[data-playoff-match]').forEach(button => {
-        button.addEventListener('click', () => togglePlayoffResult(button.dataset.playoffMatch));
-    });
+    bindTournamentEvents();
 
     bindModal('schedule-modal');
     bindModal('help-modal');
     document.getElementById('help-btn').addEventListener('click', () => {
         document.getElementById('help-modal').style.display = 'flex';
+    });
+}
+
+function bindTournamentEvents() {
+    document.querySelectorAll('[data-playoff-match]').forEach(button => {
+        button.addEventListener('click', () => togglePlayoffResult(button.dataset.playoffMatch));
     });
 }
 
@@ -643,24 +683,23 @@ function getBlockTopPlayers(blockId) {
 }
 
 function getPlayoffMatch(matchId) {
-    const semifinalIndex = /^semifinal([12])$/.exec(matchId);
-    if (semifinalIndex) {
-        const pair = getPlayoffQualifiers()[Number(semifinalIndex[1]) - 1];
-        return {
-            player1: getBlockTopPlayers(pair[0].block.id)?.[pair[0].rank] || null,
-            player2: getBlockTopPlayers(pair[1].block.id)?.[pair[1].rank] || null,
-            fallback1: qualifierLabel(pair[0]),
-            fallback2: qualifierLabel(pair[1])
-        };
-    }
+    const definition = getTournamentDefinition();
+    const match = definition.matches.find(item => item.id === matchId);
+    if (!match) return null;
 
-    const semifinal1Winner = getPlayoffWinner('semifinal1');
-    const semifinal2Winner = getPlayoffWinner('semifinal2');
+    const resolveInput = input => {
+        if (input.qualifier) {
+            const [blockIndex, rank] = input.qualifier;
+            const block = blockDefinitions[blockIndex];
+            return block ? getBlockTopPlayers(block.id)?.[rank - 1] || null : null;
+        }
+        return getPlayoffWinner(input.winner);
+    };
     return {
-        player1: semifinal1Winner,
-        player2: semifinal2Winner,
-        fallback1: '準決勝1勝者',
-        fallback2: '準決勝2勝者'
+        player1: resolveInput(match.inputs[0]),
+        player2: resolveInput(match.inputs[1]),
+        fallback1: getTournamentInputLabel(match.inputs[0]),
+        fallback2: getTournamentInputLabel(match.inputs[1])
     };
 }
 
@@ -679,9 +718,7 @@ function togglePlayoffResult(matchId) {
     }
 
     playoffResults[matchId] = playoffResults[matchId] === 'player1' ? 'player2' : 'player1';
-    if (matchId === 'semifinal1' || matchId === 'semifinal2') {
-        playoffResults.final = null;
-    }
+    clearDependentPlayoffResults(matchId);
     finalResult = getPlayoffWinner('final')?.id || null;
     console.log('[playoff-debug] 勝者切替', {
         matchId,
@@ -692,23 +729,28 @@ function togglePlayoffResult(matchId) {
     updateFinalDisplay();
 }
 
+function clearDependentPlayoffResults(changedMatchId) {
+    const matches = getTournamentDefinition().matches;
+    const queue = [changedMatchId];
+    while (queue.length) {
+        const sourceId = queue.shift();
+        matches
+            .filter(match => match.inputs.some(input => input.winner === sourceId))
+            .forEach(match => {
+                playoffResults[match.id] = null;
+                queue.push(match.id);
+            });
+    }
+}
+
 function updateFinalDisplay() {
-    updatePlayoffMatchDisplay('semifinal1', {
-        player1Id: 'semifinal-1-player-1',
-        player2Id: 'semifinal-1-player-2',
-        winnerId: 'semifinal-1-winner',
-        buttonId: 'semifinal-1-result-btn'
-    });
-    updatePlayoffMatchDisplay('semifinal2', {
-        player1Id: 'semifinal-2-player-1',
-        player2Id: 'semifinal-2-player-2',
-        winnerId: 'semifinal-2-winner',
-        buttonId: 'semifinal-2-result-btn'
-    });
-    updatePlayoffMatchDisplay('final', {
-        player1Id: 'final-player-1',
-        player2Id: 'final-player-2',
-        buttonId: 'final-result-btn'
+    getTournamentDefinition().matches.forEach(match => {
+        updatePlayoffMatchDisplay(match.id, {
+            player1Id: `${match.id}-player-1`,
+            player2Id: `${match.id}-player-2`,
+            winnerId: `${match.id}-winner`,
+            buttonId: `${match.id}-result-btn`
+        });
     });
 
     const champion = getPlayoffWinner('final');
@@ -746,6 +788,7 @@ function buildExportData(results) {
         format: 'multi-block-prediction',
         version: '3.0',
         blockCount: blockDefinitions.length,
+        tournamentDefinition: getTournamentDefinition(),
         lastUpdate: new Date().toISOString(),
         players: Object.fromEntries(blockDefinitions.map(block => [
             block.id,
@@ -789,12 +832,16 @@ function uploadPredictions(event) {
     reader.onload = loadEvent => {
         try {
             const data = JSON.parse(loadEvent.target.result);
+            applyTournamentDefinition(data.tournamentDefinition);
             if (data.players) {
                 applyImportedPlayers(data.players);
                 renderTabs();
                 renderBlocks();
                 renderTournament();
                 bindEvents();
+            } else {
+                renderTournament();
+                bindTournamentEvents();
             }
             predictedResults = normalizeImportedData(data.results || data.confirmed || data);
             playoffResults = normalizePlayoffResults(data.playoffResults || data.tournamentResults);
