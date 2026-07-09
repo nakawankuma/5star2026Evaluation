@@ -1,0 +1,22 @@
+{
+  "name": "5star-gp-2026-prediction-tool",
+  "version": "1.0.0",
+  "description": "5★STAR GP 2026 prediction tool",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "serve": "http-server . -p 8000 -c-1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "keywords": [
+    "tournament",
+    "bracket",
+    "wrestling",
+    "5star-gp-2026"
+  ],
+  "author": "",
+  "license": "MIT"
+}
