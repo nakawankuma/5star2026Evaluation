@@ -6,134 +6,95 @@ console.log('[players-debug] script.js loaded', {
 
 const blockDefinitions = [
     {
-        id: 'block-a',
-        title: 'Aブロック',
+        id: 'red-a',
+        title: 'RED STARS-A',
         color: 'red',
         className: 'red-title',
         players: [
-            { id: 'a1', name: 'KONOSUKE TAKESHITA' },
-            { id: 'a2', name: '後藤洋央紀' },
-            { id: 'a3', name: 'ボルチン・オレッグ' },
-            { id: 'a4', name: '辻陽太' },
-            { id: 'a5', name: '鷹木信悟' },
-            { id: 'a6', name: 'ジェイク・リー' },
-            { id: 'a7', name: 'SANADA' },
-            { id: 'a8', name: 'グレート-O-カーン' },
-            { id: 'a9', name: 'Yuto-Ice' },
-            { id: 'a10', name: '大岩陵平' }
+            { id: 'ra1', name: '玖麗さやか' },
+            { id: 'ra2', name: '稲葉ともか' },
+            { id: 'ra3', name: 'AZM' },
+            { id: 'ra4', name: '青木いつ希' },
+            { id: 'ra5', name: '舞華' },
+            { id: 'ra6', name: '刀羅ナツコ' },
+            { id: 'ra7', name: '吏南' },
+            { id: 'ra8', name: '予選枠①' }
         ]
     },
     {
-        id: 'block-b',
-        title: 'Bブロック',
+        id: 'red-b',
+        title: 'RED STARS-B',
+        color: 'red',
+        className: 'red-title',
+        players: [
+            { id: 'rb1', name: '飯田沙耶' },
+            { id: 'rb2', name: 'レディ・C' },
+            { id: 'rb3', name: '星来芽依' },
+            { id: 'rb4', name: '山下りな' },
+            { id: 'rb5', name: '伊藤麻希' },
+            { id: 'rb6', name: '小波' },
+            { id: 'rb7', name: '稲葉あずさ' },
+            { id: 'rb8', name: '林下詩美' }
+        ]
+    },
+    {
+        id: 'blue-a',
+        title: 'BLUE STARS-A',
         color: 'blue',
         className: 'blue-title',
         players: [
-            { id: 'b1', name: '海野翔太' },
-            { id: 'b2', name: '上村優也' },
-            { id: 'b3', name: 'ドリラ・モロニー' },
-            { id: 'b4', name: 'ザック・セイバーJr.' },
-            { id: 'b5', name: 'カラム・ニューマン' },
-            { id: 'b6', name: '成田蓮' },
-            { id: 'b7', name: 'ゲイブ・キッド' },
-            { id: 'b8', name: 'HENARE' },
-            { id: 'b9', name: 'ウルフアロン' },
-            { id: 'b10', name: 'OSKAR' }
+            { id: 'ba1', name: 'さくらあや' },
+            { id: 'ba2', name: '妃南' },
+            { id: 'ba3', name: '天咲光由' },
+            { id: 'ba4', name: '鈴季すず' },
+            { id: 'ba5', name: 'HANAKO' },
+            { id: 'ba6', name: '梨杏' },
+            { id: 'ba7', name: '琉悪夏' },
+            { id: 'ba8', name: 'ビー・プレストリー' }
+        ]
+    },
+    {
+        id: 'blue-b',
+        title: 'BLUE STARS-B',
+        color: 'blue',
+        className: 'blue-title',
+        players: [
+            { id: 'bb1', name: '羽南' },
+            { id: 'bb2', name: '水森由菜' },
+            { id: 'bb3', name: '壮麗亜美' },
+            { id: 'bb4', name: 'スターライト・キッド' },
+            { id: 'bb5', name: 'コグマ' },
+            { id: 'bb6', name: '渡辺桃' },
+            { id: 'bb7', name: '上谷沙弥' },
+            { id: 'bb8', name: '予選枠②' }
         ]
     }
 ];
 
 const matchSchedules = {
-    'block-a-a1-a2': { date: '8.1', venue: '広島' },
-    'block-a-a1-a3': { date: '7.25', venue: '大田' },
-    'block-a-a1-a4': { date: '7.11', venue: 'シカゴ' },
-    'block-a-a1-a5': { date: '8.6', venue: '後楽園' },
-    'block-a-a1-a6': { date: '7.18', venue: '札幌' },
-    'block-a-a1-a7': { date: '8.9', venue: '高崎' },
-    'block-a-a1-a8': { date: '7.29', venue: '吹田' },
-    'block-a-a1-a9': { date: '7.21', venue: '仙台' },
-    'block-a-a1-a10': { date: '8.12', venue: '浜松' },
-    'block-a-a2-a3': { date: '8.9', venue: '高崎' },
-    'block-a-a2-a4': { date: '7.18', venue: '札幌' },
-    'block-a-a2-a5': { date: '7.29', venue: '吹田' },
-    'block-a-a2-a6': { date: '7.21', venue: '仙台' },
-    'block-a-a2-a7': { date: '7.11', venue: 'シカゴ' },
-    'block-a-a2-a8': { date: '7.25', venue: '大田' },
-    'block-a-a2-a9': { date: '8.12', venue: '浜松' },
-    'block-a-a2-a10': { date: '8.6', venue: '後楽園' },
-    'block-a-a3-a4': { date: '8.6', venue: '後楽園' },
-    'block-a-a3-a5': { date: '7.21', venue: '仙台' },
-    'block-a-a3-a6': { date: '7.29', venue: '吹田' },
-    'block-a-a3-a7': { date: '8.1', venue: '広島' },
-    'block-a-a3-a8': { date: '8.12', venue: '浜松' },
-    'block-a-a3-a9': { date: '7.18', venue: '札幌' },
-    'block-a-a3-a10': { date: '7.11', venue: 'シカゴ' },
-    'block-a-a4-a5': { date: '7.25', venue: '大田' },
-    'block-a-a4-a6': { date: '8.12', venue: '浜松' },
-    'block-a-a4-a7': { date: '7.21', venue: '仙台' },
-    'block-a-a4-a8': { date: '8.9', venue: '高崎' },
-    'block-a-a4-a9': { date: '7.29', venue: '吹田' },
-    'block-a-a4-a10': { date: '8.1', venue: '広島' },
-    'block-a-a5-a6': { date: '7.11', venue: 'シカゴ' },
-    'block-a-a5-a7': { date: '8.12', venue: '浜松' },
-    'block-a-a5-a8': { date: '8.1', venue: '広島' },
-    'block-a-a5-a9': { date: '8.9', venue: '高崎' },
-    'block-a-a5-a10': { date: '7.18', venue: '札幌' },
-    'block-a-a6-a7': { date: '7.25', venue: '大田' },
-    'block-a-a6-a8': { date: '8.6', venue: '後楽園' },
-    'block-a-a6-a9': { date: '8.1', venue: '広島' },
-    'block-a-a6-a10': { date: '8.9', venue: '高崎' },
-    'block-a-a7-a8': { date: '7.18', venue: '札幌' },
-    'block-a-a7-a9': { date: '8.6', venue: '後楽園' },
-    'block-a-a7-a10': { date: '7.29', venue: '吹田' },
-    'block-a-a8-a9': { date: '7.11', venue: 'シカゴ' },
-    'block-a-a8-a10': { date: '7.21', venue: '仙台' },
-    'block-a-a9-a10': { date: '7.25', venue: '大田' },
-    'block-b-b1-b2': { date: '7.26', venue: '大田' },
-    'block-b-b1-b3': { date: '8.13', venue: '後楽園' },
-    'block-b-b1-b4': { date: '7.11', venue: 'シカゴ' },
-    'block-b-b1-b5': { date: '8.2', venue: '福岡' },
-    'block-b-b1-b6': { date: '7.22', venue: '長岡' },
-    'block-b-b1-b7': { date: '8.8', venue: '横浜' },
-    'block-b-b1-b8': { date: '7.31', venue: '高松' },
-    'block-b-b1-b9': { date: '7.19', venue: '札幌' },
-    'block-b-b1-b10': { date: '8.11', venue: '津' },
-    'block-b-b2-b3': { date: '7.22', venue: '長岡' },
-    'block-b-b2-b4': { date: '7.19', venue: '札幌' },
-    'block-b-b2-b5': { date: '7.11', venue: 'シカゴ' },
-    'block-b-b2-b6': { date: '8.2', venue: '福岡' },
-    'block-b-b2-b7': { date: '8.11', venue: '津' },
-    'block-b-b2-b8': { date: '8.8', venue: '横浜' },
-    'block-b-b2-b9': { date: '7.31', venue: '高松' },
-    'block-b-b2-b10': { date: '8.13', venue: '後楽園' },
-    'block-b-b3-b4': { date: '8.8', venue: '横浜' },
-    'block-b-b3-b5': { date: '7.26', venue: '大田' },
-    'block-b-b3-b6': { date: '8.11', venue: '津' },
-    'block-b-b3-b7': { date: '7.18', venue: '札幌' },
-    'block-b-b3-b8': { date: '7.19', venue: '札幌' },
-    'block-b-b3-b9': { date: '8.2', venue: '福岡' },
-    'block-b-b3-b10': { date: '7.31', venue: '高松' },
-    'block-b-b4-b5': { date: '7.22', venue: '長岡' },
-    'block-b-b4-b6': { date: '7.31', venue: '高松' },
-    'block-b-b4-b7': { date: '7.26', venue: '大田' },
-    'block-b-b4-b8': { date: '8.11', venue: '津' },
-    'block-b-b4-b9': { date: '8.13', venue: '後楽園' },
-    'block-b-b4-b10': { date: '8.2', venue: '福岡' },
-    'block-b-b5-b6': { date: '7.19', venue: '札幌' },
-    'block-b-b5-b7': { date: '7.31', venue: '高松' },
-    'block-b-b5-b8': { date: '8.13', venue: '後楽園' },
-    'block-b-b5-b9': { date: '8.11', venue: '津' },
-    'block-b-b5-b10': { date: '8.8', venue: '横浜' },
-    'block-b-b6-b7': { date: '8.13', venue: '後楽園' },
-    'block-b-b6-b8': { date: '7.26', venue: '大田' },
-    'block-b-b6-b9': { date: '8.8', venue: '横浜' },
-    'block-b-b6-b10': { date: '7.11', venue: 'シカゴ' },
-    'block-b-b7-b8': { date: '8.2', venue: '福岡' },
-    'block-b-b7-b9': { date: '7.22', venue: '長岡' },
-    'block-b-b7-b10': { date: '7.19', venue: '札幌' },
-    'block-b-b8-b9': { date: '7.11', venue: 'シカゴ' },
-    'block-b-b8-b10': { date: '7.22', venue: '長岡' },
-    'block-b-b9-b10': { date: '7.26', venue: '大田' }
+    'red-a-ra1-ra2': { date: '7.20', venue: '大阪' }, 'red-a-ra1-ra3': { date: '7.26', venue: '上越' }, 'red-a-ra1-ra4': { date: '7.28', venue: '後楽園' }, 'red-a-ra1-ra5': { date: '7.25', venue: '金沢' }, 'red-a-ra1-ra6': { date: '8.9', venue: '札幌' }, 'red-a-ra1-ra7': { date: '7.19', venue: '豊橋' }, 'red-a-ra1-ra8': { date: '7.18', venue: '大田区' },
+    'red-a-ra2-ra3': { date: '7.25', venue: '金沢' }, 'red-a-ra2-ra4': { date: '7.18', venue: '大田区' }, 'red-a-ra2-ra5': { date: '7.26', venue: '上越' }, 'red-a-ra2-ra6': { date: '7.19', venue: '豊橋' }, 'red-a-ra2-ra7': { date: '8.9', venue: '札幌' }, 'red-a-ra2-ra8': { date: '8.8', venue: '札幌' },
+    'red-a-ra3-ra4': { date: '8.3', venue: '後楽園' }, 'red-a-ra3-ra5': { date: '7.20', venue: '大阪' }, 'red-a-ra3-ra6': { date: '8.8', venue: '札幌' }, 'red-a-ra3-ra7': { date: '8.16', venue: '浜松' }, 'red-a-ra3-ra8': { date: '8.9', venue: '札幌' },
+    'red-a-ra4-ra5': { date: '8.9', venue: '札幌' }, 'red-a-ra4-ra6': { date: '7.25', venue: '金沢' }, 'red-a-ra4-ra7': { date: '8.2', venue: '宇都宮' }, 'red-a-ra4-ra8': { date: '7.26', venue: '上越' },
+    'red-a-ra5-ra6': { date: '7.28', venue: '後楽園' }, 'red-a-ra5-ra7': { date: '8.8', venue: '札幌' }, 'red-a-ra5-ra8': { date: '8.16', venue: '浜松' }, 'red-a-ra6-ra7': { date: '7.26', venue: '上越' }, 'red-a-ra6-ra8': { date: '8.3', venue: '後楽園' }, 'red-a-ra7-ra8': { date: '7.25', venue: '金沢' },
+
+    'red-b-rb1-rb2': { date: '7.20', venue: '大阪' }, 'red-b-rb1-rb3': { date: '8.15', venue: '京都' }, 'red-b-rb1-rb4': { date: '8.9', venue: '札幌' }, 'red-b-rb1-rb5': { date: '7.25', venue: '金沢' }, 'red-b-rb1-rb6': { date: '8.3', venue: '後楽園' }, 'red-b-rb1-rb7': { date: '7.18', venue: '大田区' }, 'red-b-rb1-rb8': { date: '7.26', venue: '上越' },
+    'red-b-rb2-rb3': { date: '8.14', venue: '神戸' }, 'red-b-rb2-rb4': { date: '7.25', venue: '金沢' }, 'red-b-rb2-rb5': { date: '7.28', venue: '後楽園' }, 'red-b-rb2-rb6': { date: '7.26', venue: '上越' }, 'red-b-rb2-rb7': { date: '8.3', venue: '後楽園' }, 'red-b-rb2-rb8': { date: '8.8', venue: '札幌' },
+    'red-b-rb3-rb4': { date: '7.18', venue: '大田区' }, 'red-b-rb3-rb5': { date: '7.19', venue: '豊橋' }, 'red-b-rb3-rb6': { date: '7.25', venue: '金沢' }, 'red-b-rb3-rb7': { date: '7.26', venue: '上越' }, 'red-b-rb3-rb8': { date: '8.16', venue: '浜松' },
+    'red-b-rb4-rb5': { date: '7.26', venue: '上越' }, 'red-b-rb4-rb6': { date: '8.8', venue: '札幌' }, 'red-b-rb4-rb7': { date: '7.20', venue: '大阪' }, 'red-b-rb4-rb8': { date: '7.19', venue: '豊橋' },
+    'red-b-rb5-rb6': { date: '8.16', venue: '浜松' }, 'red-b-rb5-rb7': { date: '8.8', venue: '札幌' }, 'red-b-rb5-rb8': { date: '8.9', venue: '札幌' }, 'red-b-rb6-rb7': { date: '8.9', venue: '札幌' }, 'red-b-rb6-rb8': { date: '7.28', venue: '後楽園' }, 'red-b-rb7-rb8': { date: '7.25', venue: '金沢' },
+
+    'blue-a-ba1-ba2': { date: '7.20', venue: '大阪' }, 'blue-a-ba1-ba3': { date: '8.2', venue: '宇都宮' }, 'blue-a-ba1-ba4': { date: '8.14', venue: '神戸' }, 'blue-a-ba1-ba5': { date: '7.18', venue: '大田区' }, 'blue-a-ba1-ba6': { date: '8.15', venue: '京都' }, 'blue-a-ba1-ba7': { date: '8.1', venue: '仙台' }, 'blue-a-ba1-ba8': { date: '8.3', venue: '後楽園' },
+    'blue-a-ba2-ba3': { date: '8.15', venue: '京都' }, 'blue-a-ba2-ba4': { date: '7.19', venue: '豊橋' }, 'blue-a-ba2-ba5': { date: '8.2', venue: '宇都宮' }, 'blue-a-ba2-ba6': { date: '8.3', venue: '後楽園' }, 'blue-a-ba2-ba7': { date: '8.14', venue: '神戸' }, 'blue-a-ba2-ba8': { date: '8.1', venue: '仙台' },
+    'blue-a-ba3-ba4': { date: '7.28', venue: '後楽園' }, 'blue-a-ba3-ba5': { date: '7.20', venue: '大阪' }, 'blue-a-ba3-ba6': { date: '8.1', venue: '仙台' }, 'blue-a-ba3-ba7': { date: '7.18', venue: '大田区' }, 'blue-a-ba3-ba8': { date: '8.14', venue: '神戸' },
+    'blue-a-ba4-ba5': { date: '8.1', venue: '仙台' }, 'blue-a-ba4-ba6': { date: '8.2', venue: '宇都宮' }, 'blue-a-ba4-ba7': { date: '8.15', venue: '京都' }, 'blue-a-ba4-ba8': { date: '8.16', venue: '浜松' },
+    'blue-a-ba5-ba6': { date: '8.14', venue: '神戸' }, 'blue-a-ba5-ba7': { date: '8.16', venue: '浜松' }, 'blue-a-ba5-ba8': { date: '8.15', venue: '京都' }, 'blue-a-ba6-ba7': { date: '7.19', venue: '豊橋' }, 'blue-a-ba6-ba8': { date: '7.28', venue: '後楽園' }, 'blue-a-ba7-ba8': { date: '8.2', venue: '宇都宮' },
+
+    'blue-b-bb1-bb2': { date: '8.15', venue: '京都' }, 'blue-b-bb1-bb3': { date: '8.2', venue: '宇都宮' }, 'blue-b-bb1-bb4': { date: '8.1', venue: '仙台' }, 'blue-b-bb1-bb5': { date: '7.20', venue: '大阪' }, 'blue-b-bb1-bb6': { date: '8.14', venue: '神戸' }, 'blue-b-bb1-bb7': { date: '8.16', venue: '浜松' }, 'blue-b-bb1-bb8': { date: '7.19', venue: '豊橋' },
+    'blue-b-bb2-bb3': { date: '7.28', venue: '後楽園' }, 'blue-b-bb2-bb4': { date: '8.3', venue: '後楽園' }, 'blue-b-bb2-bb5': { date: '8.2', venue: '宇都宮' }, 'blue-b-bb2-bb6': { date: '7.18', venue: '大田区' }, 'blue-b-bb2-bb7': { date: '8.14', venue: '神戸' }, 'blue-b-bb2-bb8': { date: '8.1', venue: '仙台' },
+    'blue-b-bb3-bb4': { date: '8.16', venue: '浜松' }, 'blue-b-bb3-bb5': { date: '7.19', venue: '豊橋' }, 'blue-b-bb3-bb6': { date: '8.1', venue: '仙台' }, 'blue-b-bb3-bb7': { date: '8.15', venue: '京都' }, 'blue-b-bb3-bb8': { date: '8.14', venue: '神戸' },
+    'blue-b-bb4-bb5': { date: '8.14', venue: '神戸' }, 'blue-b-bb4-bb6': { date: '8.2', venue: '宇都宮' }, 'blue-b-bb4-bb7': { date: '7.28', venue: '後楽園' }, 'blue-b-bb4-bb8': { date: '8.15', venue: '京都' },
+    'blue-b-bb5-bb6': { date: '8.15', venue: '京都' }, 'blue-b-bb5-bb7': { date: '8.1', venue: '仙台' }, 'blue-b-bb5-bb8': { date: '7.18', venue: '大田区' }, 'blue-b-bb6-bb7': { date: '8.3', venue: '後楽園' }, 'blue-b-bb6-bb8': { date: '7.20', venue: '大阪' }, 'blue-b-bb7-bb8': { date: '8.2', venue: '宇都宮' }
 };
 
 const blocks = blockDefinitions.map(block => block.id);
@@ -226,13 +187,13 @@ async function loadConfirmedResults() {
 
         const data = await response.json();
         applyTournamentDefinition(data.tournamentDefinition);
-        debugPlayers('result.json players.block-a', data.players?.['block-a']);
+        debugPlayers('result.json players', data.players);
         applyImportedPlayers(data.players);
         confirmedResults = normalizeImportedData(data.confirmed || data.results || data);
         playoffResults = normalizePlayoffResults(data.playoffResults || data.tournamentResults);
         finalResult = data.finalResult || finalResult;
         mergeResults();
-        debugPlayers('result.json 適用後の Aブロック選手', getBlock('block-a').players);
+        debugPlayers('result.json 適用後の選手', blockDefinitions);
     } catch (error) {
         console.log('result.jsonの読み込みに失敗しました:', error.message);
     }
@@ -860,7 +821,7 @@ function uploadPredictions(event) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    debugPlayers('DOMContentLoaded 初期Aブロック選手', getBlock('block-a').players);
+    debugPlayers('DOMContentLoaded 初期選手', blockDefinitions);
     await loadConfirmedResults();
     renderHeaderMeta();
     renderTabs();
@@ -869,7 +830,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
     refreshAllTables();
     debugPlayers('初期描画完了', {
-        headerNames: [...document.querySelectorAll('#block-a thead th[data-player-id]')].map(header => header.textContent),
-        rowNames: [...document.querySelectorAll('#block-a td.player-name[data-player-id]')].map(cell => cell.textContent)
+        blockCount: blockDefinitions.length,
+        playerCounts: blockDefinitions.map(block => block.players.length)
     });
 });

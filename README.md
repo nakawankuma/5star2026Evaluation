@@ -7,8 +7,9 @@
 - 2ブロック: 各ブロック上位2名が準決勝へ進出
 - 4ブロック: 各ブロック上位3名、計12名が進出（各1位は初戦シード）
 
-4ブロックにする場合は、A・Bと同じ形式でC・Dの定義を追加してください。各ブロックには一意な
-`id`、表示用の `title`、`color`、`className`、一意なIDを持つ `players` を指定します。
+現在は RED STARS-A、RED STARS-B、BLUE STARS-A、BLUE STARS-B の4ブロック構成です。
+各ブロックには一意な `id`、表示用の `title`、`color`、`className`、一意なIDを持つ
+`players` を指定します。
 色には `red`、`blue`、`green`、`purple` を利用できます。
 試合日程を表示する場合は `matchSchedules` に同じキー形式で追加します。
 
